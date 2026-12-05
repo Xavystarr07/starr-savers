@@ -71,6 +71,8 @@ $assetVer = static function (string $path): string {
       <a href="/admin/returns.php" class="<?= $adminNav === 'returns' ? 'is-active' : '' ?>">Returns</a>
       <a href="/admin/refunds.php" class="<?= $adminNav === 'refunds' ? 'is-active' : '' ?>">Refunds</a>
       <a href="/admin/messages.php" class="<?= $adminNav === 'messages' ? 'is-active' : '' ?>">Messages</a>
+      <a href="/admin/reports.php" class="<?= $adminNav === 'reports' ? 'is-active' : '' ?>">Reports</a>
+      <a href="/admin/customers.php" class="<?= $adminNav === 'customers' ? 'is-active' : '' ?>">Customers</a>
       <a href="/admin/settings.php" class="<?= $adminNav === 'settings' ? 'is-active' : '' ?>">Settings</a>
     </nav>
     <main class="admin-content">

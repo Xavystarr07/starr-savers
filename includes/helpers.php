@@ -10,6 +10,7 @@ declare(strict_types=1);
  */
 
 require_once __DIR__ . '/../php/bootstrap.php';
+require_once __DIR__ . '/../php/security-helper.php';
 
 /** Inline SVG icon. Add a class for sizing; colour follows the parent's text colour. */
 function icon(string $name, string $class = ''): string

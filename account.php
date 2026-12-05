@@ -189,6 +189,17 @@ if ($orderNumber !== ''):
 // =========================================================================
 // 2. PASSWORD RESET (link from the email)
 // =========================================================================
+elseif (isset($_GET['verify']) && !$user && !empty($_SESSION['admin_pending'])): ?>
+      <div class="container--form" style="margin-inline:auto;max-width:520px"><div class="card">
+        <h1 style="font-size:var(--fs-2xl);margin-bottom:8px">Check your email</h1>
+        <p class="text-muted text-sm" style="margin-bottom:16px">We sent a 6-digit code. It works for 10 minutes.</p>
+        <form method="post" action="/php/auth-handler.php" class="form-grid">
+          <?= csrf_field() ?><input type="hidden" name="action" value="verify_admin_code"><input type="hidden" name="redirect_error" value="/account.php?admin=1&amp;verify=1">
+          <div class="field"><label class="req" for="vc">Login code</label><input class="input" id="vc" name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" required></div>
+          <button class="btn btn--lg btn--block" type="submit">Confirm</button>
+        </form></div></div>
+
+<?php
 elseif ($resetToken !== '' && !$user): ?>
       <div class="container--form" style="margin-inline:auto;max-width:520px">
         <div class="card">
@@ -236,6 +247,7 @@ elseif (!$user): ?>
                 <input class="input" id="le" name="email" type="email" autocomplete="email" inputmode="email" required></div>
               <div class="field"><label class="req" for="lp">Password</label>
                 <input class="input" id="lp" name="password" type="password" autocomplete="current-password" required></div>
+              <?= turnstile_widget() ?>
               <button class="btn btn--lg btn--block" type="submit">Log in</button>
             </form>
 
@@ -273,6 +285,7 @@ elseif (!$user): ?>
                 <span>I have read the <a href="/legal.php#privacy" target="_blank" rel="noopener">privacy notice</a> and agree that <?= e((string) setting('store_name')) ?> may process my personal information to run my account and orders.</span></label>
               <label class="check"><input type="checkbox" name="marketing_opt_in" value="1">
                 <span>Send me deals and news by email (optional — you can opt out any time).</span></label>
+              <?= turnstile_widget() ?>
               <button class="btn btn--lg btn--block" type="submit">Create account</button>
             </form>
           </section>

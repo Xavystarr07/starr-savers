@@ -1,0 +1,40 @@
+STARR SAVERS - PHASE 3 SETUP + GO-LIVE GUIDE
+============================================
+
+A. INSTALL PHASE 3 (local first)
+1. Unzip. Copy everything into C:\xampp\htdocs\starr-savers-local (say Yes to merge; no existing file is overwritten).
+2. phpMyAdmin > starr_savers > Import > migrate-phase3.sql
+3. Log in as admin, open http://localhost:8081/apply-phase3.php  -> expect PATCHED / already done, no NOT FOUND.
+4. Delete apply-phase3.php.
+5. Admin > Settings > Store: note "Cleanup page secret key". (Also "Admin email login code": 1 = on.)
+
+B. SPAM CHECK (Cloudflare Turnstile, free)
+1. dash.cloudflare.com > Turnstile > Add site > your domain (add "localhost" to test locally) > Managed.
+2. Copy the Site Key and Secret Key into config/app.local.php, inside the array:
+     'TURNSTILE_SITE_KEY'   => '0x4AAAA...',
+     'TURNSTILE_SECRET_KEY' => '0x4AAAA...',
+   Leave them out and the check is simply skipped.
+
+C. ADMIN EMAIL CODE
+Works once email is set up (SETUP-EMAIL.txt). Until SMTP is real, it stays off automatically so you cannot lock yourself out.
+Emergency off switch: phpMyAdmin > site_settings > admin_2fa = 0.
+
+D. CLEANUP PAGE (releases unpaid orders + stock)
+Free account at cron-job.org > new job > URL:
+   https://YOUR-DOMAIN/cron-cleanup.php?key=YOUR_SECRET_KEY   every 15 minutes.
+Page must say "OK ..." when opened in a browser.
+
+E. GO-LIVE CHECKLIST
+ 1. Hosting + domain + HTTPS. Create live config/db.local.php and config/app.local.php (never upload the local ones).
+    APP_URL = https://yourdomain (no trailing slash). New long random APP_SECRET.
+ 2. Import database.sql, then migrate-phase1.sql, migrate-orders-returns-wishlist.sql, migrate-phase2.sql, migrate-phase2b.sql, migrate-phase3.sql. Then DELETE those SQL files from the server.
+ 3. Email: SMTP details in app.local.php; test with send-test-mail.php then DELETE it.
+ 4. Change admin password. Replace sample products, branches (real coordinates), bank details, company reg + VAT numbers, delivery fees.
+ 5. Paystack: finish business verification, put LIVE keys in app.local.php, webhook = https://yourdomain/php/paystack-verify.php.
+    Test with one small real payment. If webhooks never arrive, add a Cloudflare WAF "skip" rule for that path.
+ 6. robots.txt: replace YOUR-DOMAIN in the Sitemap line.
+ 7. DELETE from the live server: every *.bak-* file, apply-phase*.php, send-test-mail.php, *.sql, README-LOCAL.txt, SETUP-EMAIL.txt, the file called "starr-savers".
+ 8. config/db.php: STARR_DEBUG must stay false.
+ 9. Two-step login on Paystack, your host and Cloudflare.
+10. Backups: weekly phpMyAdmin Export of the database, stored off the server. Test a restore once.
+11. Get legal.php reviewed by a South African attorney. VAT invoices/credit notes still to do before trading.

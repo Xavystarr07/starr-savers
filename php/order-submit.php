@@ -33,6 +33,8 @@ api_run(function (): void {
 // ---------------------------------------------------------------------------
 function create_order(): void
 {
+    require_once __DIR__ . '/security-helper.php';
+    if (!ip_rate_limit('order_create', 20, 600)) { fail('You are placing orders too quickly. Please wait a few minutes.', 429); }
     if (!rate_limit('order_create', 10, 600)) {
         fail('You are placing orders too quickly. Please wait a few minutes.', 429);
     }

@@ -25,6 +25,7 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/bootstrap.php';
 require_once __DIR__ . '/mail-helper.php';
+require_once __DIR__ . '/security-helper.php';
 
 const MAX_FAILED_LOGINS = 5;
 const LOCK_MINUTES      = 15;
@@ -52,6 +53,7 @@ try {
         case 'reset':           do_reset();           break;
         case 'update_profile':  do_update_profile();  break;
         case 'change_password':do_change_password(); break;
+        case 'verify_admin_code': admin_2fa_verify(); break;
         default:                fail('Unknown action.', 404);
     }
 } catch (ApiError $e) {
@@ -109,6 +111,12 @@ function password_problem(string $pw): ?string
 
 function log_user_in(array $user): void
 {
+    if (($user['role'] ?? '') === 'admin' && admin_2fa_required()) { admin_2fa_begin($user); }
+    log_user_in_real($user);
+}
+
+function log_user_in_real(array $user): void
+{
     session_regenerate_id(true);
     $_SESSION['user_id'] = (int) $user['id'];
     $_SESSION['csrf']    = bin2hex(random_bytes(32));   // fresh token after privilege change
@@ -121,6 +129,7 @@ function log_user_in(array $user): void
 // ---------------------------------------------------------------------------
 function do_register(): void
 {
+    security_guard('register', 10, 3600);
     if (!rate_limit('register', 5, 3600)) {
         fail('Too many sign-up attempts. Please try again later.', 429);
     }
@@ -168,6 +177,7 @@ function do_register(): void
 
 function do_login(): void
 {
+    security_guard('login', 30, 900);
     if (!rate_limit('login', 15, 900)) {
         fail('Too many login attempts. Please wait a few minutes and try again.', 429);
     }
@@ -230,6 +240,7 @@ function do_logout(): void
 
 function do_forgot(): void
 {
+    security_guard('forgot', 8, 3600);
     if (!rate_limit('forgot', 4, 3600)) {
         fail('Too many reset requests. Please try again later.', 429);
     }

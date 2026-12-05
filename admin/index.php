@@ -230,6 +230,7 @@ if ($orderId):
 
 <?php if (!$closed): ?>
           <section class="card">
+            <a class="btn btn--secondary btn--sm" style="margin-bottom:12px" target="_blank" rel="noopener" href="/admin/packing-slip.php?id=<?= (int) $o['id'] ?>">Print packing slip</a>
             <h2 style="font-size:var(--fs-lg);margin-bottom:12px">Order status</h2>
             <form method="post" style="display:grid;gap:10px">
               <?= csrf_field() ?><input type="hidden" name="order_id" value="<?= (int) $o['id'] ?>"><input type="hidden" name="action" value="set_status">
@@ -331,6 +332,7 @@ else:
     $qs = static fn (array $extra): string => '?' . http_build_query(array_filter(['s' => $tab !== 'all' ? $tab : null, 'q' => $q ?: null] + $extra));
 ?>
       <h1 style="margin-bottom:16px">Orders</h1>
+      <p style="margin-bottom:12px"><a href="/admin/export.php?type=orders">Download all orders (CSV)</a></p>
 
       <div class="stat-grid" style="margin-bottom:20px">
         <div class="stat"><div class="stat__label">Orders today</div><div class="stat__value"><?= (int) $stats['orders_today'] ?></div></div>
