@@ -1,0 +1,8 @@
+
+# STARR-PHASE3-BLOCK
+<FilesMatch "\.(bak[^.]*|sql|log)$">
+  Require all denied
+</FilesMatch>
+<FilesMatch "^(README|SETUP).*\.txt$">
+  Require all denied
+</FilesMatch>
